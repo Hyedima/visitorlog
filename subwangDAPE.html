@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAPE Site Layout</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f7f7f7;
+  }
+
+  h2 {
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  /* Common plot style */
+  .plot {
+    border: 1px solid #aaa;
+    background: #fff;
+    text-align: center;
+    padding: 10px;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+
+  .commercial {
+    background: #fff5a6; /* yellow */
+  }
+
+  .b2-unit {
+    background: #ff9933; /* orange */
+  }
+
+  .c4-unit {
+    background: #e07b7b; /* red */
+  }
+
+  .green-area {
+    background: #b8e6b8; /* green */
+  }
+
+  .utility {
+    background: #a0d4b4; /* light green */
+  }
+
+  /* Legend section */
+  .legend {
+    max-width: 400px;
+    margin: 20px auto;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 10px 20px;
+    background: white;
+  }
+
+  .legend h3 {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 6px 0;
+  }
+
+  .symbol {
+    width: 40px;
+    height: 18px;
+    border: 1px solid #222;
+  }
+
+  .yellow { background: #fff5a6; }
+  .orange { background: #ff9933; }
+  .red { background: #e07b7b; }
+  .green { background: #b8e6b8; }
+  .ltgreen { background: #a0d4b4; }
+
+  /* Footer info */
+  footer {
+    text-align: center;
+    margin: 20px;
+    font-size: 13px;
+    color: #333;
+  }
+
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h2>DAPE Layout Plan</h2>
+
+<div class="layout">
+  <div class="plot commercial">Plaza<br>(Commercial)</div>
+
+  <div class="plot green-area">Green Area</div>
+
+  <div class="plot utility">Utility<br>Zone</div>
+
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+  <div class="plot b2-unit">B2 Unit<br>250sqm</div>
+
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+  <div class="plot c4-unit">C4 Unit<br>200sqm</div>
+</div>
+
+<div class="legend">
+  <h3>Legend</h3>
+  <div class="legend-item">
+    <span>Commercial Plot</span><div class="symbol yellow"></div>
+  </div>
+  <div class="legend-item">
+    <span>B2 Units (250sqm)</span><div class="symbol orange"></div>
+  </div>
+  <div class="legend-item">
+    <span>C4 Units (200sqm)</span><div class="symbol red"></div>
+  </div>
+  <div class="legend-item">
+    <span>Green Area</span><div class="symbol green"></div>
+  </div>
+  <div class="legend-item">
+    <span>Utility Area</span><div class="symbol ltgreen"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Total Plot Size: 1.6184 ha | Total Proposed Plots: 41 Units</p>
+</footer>
+
+</body>
+</html>

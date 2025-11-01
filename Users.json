@@ -1,0 +1,21 @@
+
+
+https://www.kfw-entwicklungsbank.de
+https://www.afdb.org
+https://www.eib.org
+https://impactfund.dk
+https://www.greenclimate.fund
+
+
+Admin: username: admin, password: admin123
+Secretary: username: secretary1, password: sec123
+Security: username: security1, password: secu123
+
+
+
+[{"id":1,"username":"admin","password":"admin123","role":"admin","name":"System Admin","active":true},
+{"id":2,"username":"secretary","password":"secretary123","role":"secretary","name":"John Secretary","active":true},
+{"id":3,"username":"security","password":"security123","role":"security","name":"Mike Security","active":true},
+{"id":1761984813150,"name":"adamu","username":"adamu","password":"adamu123","role":"admin","active":true},
+{"id":1761985191082,"name":"amina","username":"amina","password":"1234","role":"admin","active":true},
+{"id":1761985232426,"name":"hassan","username":"hassan","password":"1234","role":"admin","active":true}]

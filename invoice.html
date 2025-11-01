@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoice — Hosting Services</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#2563eb;--muted:#6b7280;--border:#e6eef8}
+    html,body{height:100%;margin:0;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:var(--bg);color:#111827}
+    .page{max-width:900px;margin:28px auto;padding:28px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;box-shadow:0 6px 20px rgba(16,24,40,0.04)}
+    header{display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:84px;height:84px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px}
+    h1{margin:0;font-size:20px}
+    .meta{text-align:right}
+    .meta .inv-num{font-weight:700;font-size:16px}
+    .row{display:flex;gap:28px;margin-top:22px}
+    .col{flex:1}
+    .small{color:var(--muted);font-size:13px}
+    table{width:100%;border-collapse:collapse;margin-top:20px}
+    th,td{padding:12px 14px;border-bottom:1px solid #eef2f6;text-align:left}
+    th{background:linear-gradient(180deg,#fbfcff,#f7fbff);font-weight:600;color:#0f172a}
+    .right{text-align:right}
+    .total-row td{border-top:2px solid #e6eef8;font-weight:700}
+    .totals{max-width:320px;margin-left:auto;margin-top:10px}
+    .notes{margin-top:22px;padding:16px;border-left:4px solid #e6eef8;background:#fbfdff;border-radius:6px}
+    footer{margin-top:20px;display:flex;justify-content:space-between;align-items:center}
+    .btns{display:flex;gap:8px}
+    button.print{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+    button.download{background:white;border:1px solid var(--border);padding:10px 14px;border-radius:8px;cursor:pointer}
+    @media print{
+      body{background:white}
+      .page{margin:0;box-shadow:none}
+      button, .btns{display:none}
+      .card{border:0;padding:0;border-radius:0}
+      header{margin-bottom:10px}
+    }
+    /* A4 friendly */
+    @page{size:A4;margin:20mm}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card" id="invoiceCard">
+      <header>
+        <div class="brand">
+          <div class="logo">YHC</div>
+          <div>
+            <h1>Your Hosting Company</h1>
+            <div class="small">12 Tech Park Rd, Abuja, Nigeria</div>
+            <div class="small">billing@yourhosting.com | +234 800 000 0000</div>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="inv-num">Invoice #: INV-2025-001</div>
+          <div class="small">Invoice Date: 04 October 2025</div>
+          <div class="small">Due Date: 18 October 2025</div>
+        </div>
+      </header>
+
+      <div class="row">
+        <div class="col">
+          <h3 style="margin:0 0 6px 0">Bill To</h3>
+          <div style="font-weight:600">[Customer Name]</div>
+          <div class="small">[Customer Company]</div>
+          <div class="small">[Customer Address]</div>
+          <div class="small">[customer@example.com] | [customer phone]</div>
+        </div>
+        <div class="col" style="flex:0 0 260px">
+          <h3 style="margin:0 0 6px 0">Payment Details</h3>
+          <div class="small">Bank: GTBank PLC</div>
+          <div class="small">Account Name: Your Hosting Company</div>
+          <div class="small">Account Number: 0123456789</div>
+          <div class="small">SWIFT: GTBINGLA</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:6%">#</th>
+            <th>Description</th>
+            <th style="width:14%">Period</th>
+            <th style="width:8%" class="right">Qty</th>
+            <th style="width:16%" class="right">Unit price (NGN)</th>
+            <th style="width:16%" class="right">Line total (NGN)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Shared Hosting — Standard Plan (Storage 50GB, 2 vCPU, 2GB RAM)</td>
+            <td class="small">Oct 01–Oct 31, 2025</td>
+            <td class="right">1</td>
+            <td class="right">10,000.00</td>
+            <td class="right">10,000.00</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Domain renewal (example.com)</td>
+            <td class="small">01 Year</td>
+            <td class="right">1</td>
+            <td class="right">2,500.00</td>
+            <td class="right">2,500.00</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Managed backup (monthly)</td>
+            <td class="small">Oct 2025</td>
+            <td class="right">1</td>
+            <td class="right">1,500.00</td>
+            <td class="right">1,500.00</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="totals">
+        <table style="width:100%;border-collapse:collapse">
+          <tr>
+            <td class="small">Subtotal</td>
+            <td class="right">NGN 14,000.00</td>
+          </tr>
+          <tr>
+            <td class="small">VAT / Tax (7.5%)</td>
+            <td class="right">NGN 1,050.00</td>
+          </tr>
+          <tr class="total-row">
+            <td>Total Due</td>
+            <td class="right">NGN 15,050.00</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="notes">
+        <strong>Notes & Terms</strong>
+        <div style="margin-top:8px" class="small">Payment is due within 14 days from invoice date. Late payments may incur a 2% monthly fee. Services will be suspended 7 days after due date if payment is not received. Please include the invoice number <strong>INV-2025-001</strong> in the transfer description and email proof of payment to <strong>billing@yourhosting.com</strong>.</div>
+      </div>
+
+      <footer>
+        <div class="small">Generated: 04 October 2025</div>
+        <div class="btns">
+          <button class="print" onclick="window.print()">Print / Save as PDF</button>
+          <button class="download" onclick="downloadHTML()">Download .html</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    function downloadHTML(){
+      const content = document.documentElement.outerHTML;
+      const blob = new Blob([content], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'INV-2025-001-invoice.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

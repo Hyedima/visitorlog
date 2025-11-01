@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        accent: '#60a5fa'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary to-secondary">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <i class="fas fa-shield-alt text-6xl text-primary mb-4"></i>
+                <h1 class="text-3xl font-bold text-gray-800">Visitor Management</h1>
+                <p class="text-gray-600">Secure Access Portal</p>
+            </div>
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="username" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="hidden">
+        <!-- Sidebar -->
+        <div class="flex">
+            <div class="w-64 bg-white shadow-lg min-h-screen">
+                <div class="p-6 bg-primary text-white">
+                    <h2 class="text-2xl font-bold">VMS</h2>
+                    <p class="text-sm opacity-90">Welcome, <span id="userName"></span></p>
+                    <p class="text-xs opacity-75" id="userRole"></p>
+                </div>
+                <nav class="mt-6">
+                    <div id="secretaryMenu" class="hidden">
+                        <a href="#" onclick="showPage('dashboard')" class="nav-item"><i class="fas fa-tachometer-alt mr-3"></i>Dashboard</a>
+                        <a href="#" onclick="showPage('createVisitor')" class="nav-item"><i class="fas fa-user-plus mr-3"></i>Create Visitor</a>
+                        <a href="#" onclick="showPage('listVisitors')" class="nav-item"><i class="fas fa-list mr-3"></i>Visitor List</a>
+                    </div>
+                    <div id="securityMenu" class="hidden">
+                        <a href="#" onclick="showPage('dashboard')" class="nav-item"><i class="fas fa-tachometer-alt mr-3"></i>Dashboard</a>
+                        <a href="#" onclick="showPage('approveEntry')" class="nav-item"><i class="fas fa-check-circle mr-3"></i>Approve Entry</a>
+                        <a href="#" onclick="showPage('approveExit')" class="nav-item"><i class="fas fa-sign-out-alt mr-3"></i>Approve Exit</a>
+                    </div>
+                    <div id="adminMenu" class="hidden">
+                        <a href="#" onclick="showPage('dashboard')" class="nav-item"><i class="fas fa-tachometer-alt mr-3"></i>Dashboard</a>
+                        <a href="#" onclick="showPage('createUser')" class="nav-item"><i class="fas fa-user-plus mr-3"></i>Create User</a>
+                        <a href="#" onclick="showPage('listUsers')" class="nav-item"><i class="fas fa-users mr-3"></i>User Management</a>
+                        <a href="#" onclick="showPage('verifyVisitors')" class="nav-item"><i class="fas fa-user-check mr-3"></i>Verify Visitors</a>
+                        <a href="#" onclick="showPage('reports')" class="nav-item"><i class="fas fa-chart-bar mr-3"></i>Reports</a>
+                    </div>
+                    <a href="#" onclick="logout()" class="nav-item mt-8 text-red-600"><i class="fas fa-sign-out-alt mr-3"></i>Logout</a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 p-8">
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Dashboard</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Visitors</p>
+                                    <p class="text-3xl font-bold text-primary" id="totalVisitors">0</p>
+                                </div>
+                                <i class="fas fa-users text-4xl text-accent"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Today's Visitors</p>
+                                    <p class="text-3xl font-bold text-green-600" id="todayVisitors">0</p>
+                                </div>
+                                <i class="fas fa-calendar-day text-4xl text-green-400"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Pending Approval</p>
+                                    <p class="text-3xl font-bold text-yellow-600" id="pendingApproval">0</p>
+                                </div>
+                                <i class="fas fa-clock text-4xl text-yellow-400"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Active Users</p>
+                                    <p class="text-3xl font-bold text-purple-600" id="activeUsers">0</p>
+                                </div>
+                                <i class="fas fa-user-check text-4xl text-purple-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Visitor Page -->
+                <div id="createVisitor" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Register New Visitor</h1>
+                    <div class="bg-white p-8 rounded-xl shadow-md">
+                        <form id="visitorForm" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+                                    <input type="text" id="visitorName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                                    <input type="tel" id="visitorPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                    <input type="email" id="visitorEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                    <input type="text" id="visitorAddress" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Person to Meet *</label>
+                                    <input type="text" id="personToMeet" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Purpose of Visit *</label>
+                                    <select id="visitPurpose" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                        <option value="">Select Purpose</option>
+                                        <option value="meeting">Meeting</option>
+                                        <option value="interview">Interview</option>
+                                        <option value="delivery">Delivery</option>
+                                        <option value="personal">Personal</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Additional Notes</label>
+                                <textarea id="visitorNotes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"></textarea>
+                            </div>
+                            <button type="submit" class="bg-primary text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+                                <i class="fas fa-save mr-2"></i>Register Visitor
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- List Visitors Page -->
+                <div id="listVisitors" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Visitor Records</h1>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="px-6 py-4 bg-gray-50 border-b">
+                            <div class="flex justify-between items-center">
+                                <input type="text" id="visitorSearch" placeholder="Search visitors..." class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                                <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                                    <option value="">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                    <option value="checked_in">Checked In</option>
+                                    <option value="checked_out">Checked Out</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="visitorTableBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Dynamic content will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create User Page -->
+                <div id="createUser" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Create New User</h1>
+                    <div class="bg-white p-8 rounded-xl shadow-md">
+                        <form id="userForm" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+                                    <input type="text" id="userFullName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Username *</label>
+                                    <input type="text" id="userUsername" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                                    <input type="email" id="userEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Role *</label>
+                                    <select id="userRole" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                        <option value="">Select Role</option>
+                                        <option value="secretary">Secretary</option>
+                                        <option value="security">Security</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Password *</label>
+                                    <input type="password" id="userPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password *</label>
+                                    <input type="password" id="userConfirmPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="bg-primary text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+                                <i class="fas fa-plus mr-2"></i>Create User
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- List Users Page -->
+                <div id="listUsers" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">User Management</h1>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userTableBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Dynamic content will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approve Entry Page -->
+                <div id="approveEntry" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Approve Entry</h1>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="entryApprovalBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Dynamic content will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approve Exit Page -->
+                <div id="approveExit" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Approve Exit</h1>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-in Time</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exitApprovalBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Dynamic content will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verify Visitors Page -->
+                <div id="verifyVisitors" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Verify Visitors</h1>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Visitor</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="verifyVisitorsBody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Dynamic content will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="reports" class="page hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-8">Reports & Analytics</h1>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">Daily Visitor Trends</h3>
+                            <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <p class="text-gray-500">Chart visualization would go here</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">Visitor by Purpose</h3>
+                            <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <p class="text-gray-500">Pie chart would go here</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md lg:col-span-2">
+                            <h3 class="text-xl font-semibold mb-4">Export Reports</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+                                    <i class="fas fa-file-excel mr-2"></i>Export to Excel
+                                </button>
+                                <button class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition duration-300">
+                                    <i class="fas fa-file-pdf mr-2"></i>Export to PDF
+                                </button>
+                                <button class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300">
+                                    <i class="fas fa-print mr-2"></i>Print Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let visitors = [];
+        let users = [];
+
+        // Sample data
+        const sampleUsers = [
+            { id: 1, username: 'admin', password: 'admin123', fullName: 'System Admin', email: 'admin@vms.com', role: 'admin', status: 'active', createdAt: new Date() },
+            { id: 2, username: 'secretary1', password: 'sec123', fullName: 'John Secretary', email: 'sec@vms.com', role: 'secretary', status: 'active', createdAt: new Date() },
+            { id: 3, username: 'security1', password: 'secu123', fullName: 'Mike Security', email: 'security@vms.com', role: 'security', status: 'active', createdAt: new Date() }
+        ];
+
+        const sampleVisitors = [
+            { id: 1, name: 'Alice Johnson', phone: '1234567890', email: 'alice@email.com', address: '123 Main St', personToMeet: 'CEO', purpose: 'meeting', notes: 'Important client', status: 'pending', createdAt: new Date(), entryTime: null, exitTime: null },
+            { id: 2, name: 'Bob Smith', phone: '0987654321', email: 'bob@email.com', address: '456 Oak Ave', personToMeet: 'HR Manager', purpose: 'interview', notes: 'Job interview', status: 'approved', createdAt: new Date(), entryTime: null, exitTime: null }
+        ];
+
+        // Initialize data
+        if (!localStorage.getItem('users')) {
+            localStorage.setItem('users', JSON.stringify(sampleUsers));
+        }
+        if (!localStorage.getItem('visitors')) {
+            localStorage.setItem('visitors', JSON.stringify(sampleVisitors));
+        }
+
+        users = JSON.parse(localStorage.getItem('users'));
+        visitors = JSON.parse(localStorage.getItem('visitors'));
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainDashboard').classList.remove('hidden');
+                document.getElementById('userName').textContent = user.fullName;
+                document.getElementById('userRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+                setupMenu(user.role);
+                showPage('dashboard');
+                updateDashboard();
+            } else {
+                alert('Invalid credentials!');
+            }
+        });
+
+        // Setup menu based on role
+        function setupMenu(role) {
+            document.getElementById('secretaryMenu').classList.add('hidden');
+            document.getElementById('securityMenu').classList.add('hidden');
+            document.getElementById('adminMenu').classList.add('hidden');
+
+            if (role === 'secretary') {
+                document.getElementById('secretaryMenu').classList.remove('hidden');
+            } else if (role === 'security') {
+                document.getElementById('securityMenu').classList.remove('hidden');
+            } else if (role === 'admin') {
+                document.getElementById('adminMenu').classList.remove('hidden');
+            }
+        }
+
+        // Show page
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // Load page-specific data
+            if (pageId === 'listVisitors') {
+                loadVisitorList();
+            } else if (pageId === 'listUsers') {
+                loadUserList();
+            } else if (pageId === 'approveEntry') {
+                loadEntryApproval();
+            } else if (pageId === 'approveExit') {
+                loadExitApproval();
+            } else if (pageId === 'verifyVisitors') {
+                loadVerifyVisitors();
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            document.getElementById('totalVisitors').textContent = visitors.length;
+            const todayVisitors = visitors.filter(v => {
+                const today = new Date().toDateString();
+                return new Date(v.createdAt).toDateString() === today;
+            }).length;
+            document.getElementById('todayVisitors').textContent = todayVisitors;
+            document.getElementById('pendingApproval').textContent = visitors.filter(v => v.status === 'pending').length;
+            document.getElementById('activeUsers').textContent = users.filter(u => u.status === 'active').length;
+        }
+
+        // Visitor form submission
+        document.getElementById('visitorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const visitor = {
+                id: Date.now(),
+                name: document.getElementById('visitorName').value,
+                phone: document.getElementById('visitorPhone').value,
+                email: document.getElementById('visitorEmail').value,
+                address: document.getElementById('visitorAddress').value,
+                personToMeet: document.getElementById('personToMeet').value,
+                purpose: document.getElementById('visitPurpose').value,
+                notes: document.getElementById('visitorNotes').value,
+                status: 'pending',
+                createdAt: new Date(),
+                entryTime: null,
+                exitTime: null
+            };
+
+            visitors.push(visitor);
+            localStorage.setItem('visitors', JSON.stringify(visitors));
+            alert('Visitor registered successfully!');
+            this.reset();
+            updateDashboard();
+        });
+
+        // User form submission
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const password = document.getElementById('userPassword').value;
+            const confirmPassword = document.getElementById('userConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            const user = {
+                id: Date.now(),
+                username: document.getElementById('userUsername').value,
+                password: password,
+                fullName: document.getElementById('userFullName').value,
+                email: document.getElementById('userEmail').value,
+                role: document.getElementById('userRole').value,
+                status: 'active',
+                createdAt: new Date()
+            };
+
+            users.push(user);
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('User created successfully!');
+            this.reset();
+        });
+
+        // Load visitor list
+        function loadVisitorList() {
+            const tbody = document.getElementById('visitorTableBody');
+            tbody.innerHTML = '';
+
+            visitors.forEach(visitor => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${visitor.name}</div>
+                        <div class="text-sm text-gray-500">${visitor.email || 'N/A'}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${visitor.phone}</div>
+                        <div class="text-sm text-gray-500">${visitor.address || 'N/A'}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${visitor.purpose}</div>
+                        <div class="text-sm text-gray-500">To: ${visitor.personToMeet}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            visitor.status === 'approved' ? 'bg-green-100 text-green-800' :
+                            visitor.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                            visitor.status === 'checked_in' ? 'bg-blue-100 text-blue-800' :
+                            visitor.status === 'checked_out' ? 'bg-gray-100 text-gray-800' :
+                            'bg-yellow-100 text-yellow-800'
+                        }">
+                            ${visitor.status.replace('_', ' ').toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewVisitor(${visitor.id})" class="text-primary hover:text-blue-900 mr-3">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="editVisitor(${visitor.id})" class="text-green-600 hover:text-green-900 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load user list
+        function loadUserList() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${user.fullName}</div>
+                        <div class="text-sm text-gray-500">${user.email}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                            ${user.role.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            user.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }">
+                            ${user.status.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${new Date(user.createdAt).toLocaleDateString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="toggleUserStatus(${user.id})" class="text-${user.status === 'active' ? 'red' : 'green'}-600 hover:text-${user.status === 'active' ? 'red' : 'green'}-900 mr-3">
+                            <i class="fas fa-${user.status === 'active' ? 'times' : 'check'}"></i>
+                        </button>
+                        <button onclick="resetPassword(${user.id})" class="text-blue-600 hover:text-blue-900">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load entry approval
+        function loadEntryApproval() {
+            const tbody = document.getElementById('entryApprovalBody');
+            tbody.innerHTML = '';
+
+            const pendingVisitors = visitors.filter(v => v.status === 'approved' && !v.entryTime);
+            pendingVisitors.forEach(visitor => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${visitor.name}</div>
+                        <div class="text-sm text-gray-500">${visitor.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${visitor.purpose}</div>
+                        <div class="text-sm text-gray-500">To: ${visitor.personToMeet}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${new Date(visitor.createdAt).toLocaleString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="approveEntry(${visitor.id})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 mr-2">
+                            <i class="fas fa-check mr-1"></i>Approve Entry
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load exit approval
+        function loadExitApproval() {
+            const tbody = document.getElementById('exitApprovalBody');
+            tbody.innerHTML = '';
+
+            const checkedInVisitors = visitors.filter(v => v.status === 'checked_in' && !v.exitTime);
+            checkedInVisitors.forEach(visitor => {
+                const row = document.createElement('tr');
+                const duration = visitor.entryTime ? Math.floor((new Date() - new Date(visitor.entryTime)) / 60000) : 0;
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${visitor.name}</div>
+                        <div class="text-sm text-gray-500">${visitor.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${visitor.entryTime ? new Date(visitor.entryTime).toLocaleString() : 'N/A'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${duration} minutes
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="approveExit(${visitor.id})" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 mr-2">
+                            <i class="fas fa-sign-out-alt mr-1"></i>Approve Exit
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load verify visitors
+        function loadVerifyVisitors() {
+            const tbody = document.getElementById('verifyVisitorsBody');
+            tbody.innerHTML = '';
+
+            const pendingVisitors = visitors.filter(v => v.status === 'pending');
+            pendingVisitors.forEach(visitor => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${visitor.name}</div>
+                        <div class="text-sm text-gray-500">${visitor.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${visitor.purpose}</div>
+                        <div class="text-sm text-gray-500">To: ${visitor.personToMeet}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${new Date(visitor.createdAt).toLocaleString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="verifyVisitor(${visitor.id}, 'approved')" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 mr-2">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button onclick="verifyVisitor(${visitor.id}, 'rejected')" class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Approve entry
+        function approveEntry(visitorId) {
+            const visitor = visitors.find(v => v.id === visitorId);
+            if (visitor) {
+                visitor.status = 'checked_in';
+                visitor.entryTime = new Date();
+                localStorage.setItem('visitors', JSON.stringify(visitors));
+                loadEntryApproval();
+                updateDashboard();
+                alert('Entry approved successfully!');
+            }
+        }
+
+        // Approve exit
+        function approveExit(visitorId) {
+            const visitor = visitors.find(v => v.id === visitorId);
+            if (visitor) {
+                visitor.status = 'checked_out';
+                visitor.exitTime = new Date();
+                localStorage.setItem('visitors', JSON.stringify(visitors));
+                loadExitApproval();
+                updateDashboard();
+                alert('Exit approved successfully!');
+            }
+        }
+
+        // Verify visitor
+        function verifyVisitor(visitorId, status) {
+            const visitor = visitors.find(v => v.id === visitorId);
+            if (visitor) {
+                visitor.status = status;
+                localStorage.setItem('visitors', JSON.stringify(visitors));
+                loadVerifyVisitors();
+                updateDashboard();
+                alert(`Visitor ${status} successfully!`);
+            }
+        }
+
+        // Toggle user status
+        function toggleUserStatus(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.status = user.status === 'active' ? 'inactive' : 'active';
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUserList();
+            }
+        }
+
+        // View visitor details
+        function viewVisitor(visitorId) {
+            const visitor = visitors.find(v => v.id === visitorId);
+            if (visitor) {
+                alert(`Visitor Details:\n\nName: ${visitor.name}\nPhone: ${visitor.phone}\nEmail: ${visitor.email}\nAddress: ${visitor.address}\nPurpose: ${visitor.purpose}\nPerson to Meet: ${visitor.personToMeet}\nNotes: ${visitor.notes}\nStatus: ${visitor.status}`);
+            }
+        }
+
+        // Edit visitor
+        function editVisitor(visitorId) {
+            alert('Edit functionality would be implemented here');
+        }
+
+        // Reset password
+        function resetPassword(userId) {
+            const newPassword = prompt('Enter new password:');
+            if (newPassword) {
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    user.password = newPassword;
+                    localStorage.setItem('users', JSON.stringify(users));
+                    alert('Password reset successfully!');
+                }
+            }
+        }
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainDashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Add CSS for nav items
+        const style = document.createElement('style');
+        style.textContent = `
+            .nav-item {
+                display: block;
+                padding: 0.75rem 1.5rem;
+                color: #374151;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                border-left: 3px solid transparent;
+            }
+            .nav-item:hover {
+                background-color: #f3f4f6;
+                border-left-color: #1e40af;
+                color: #1e40af;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
